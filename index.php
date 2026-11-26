@@ -1,3 +1,7 @@
+
+
+
+
 <?php
 session_start();
 require_once("include/fct.inc.php");
@@ -45,13 +49,13 @@ switch($uc){
         }
         case 'portabilite':{
             include("controleurs/c_portabilite.php");break;
-    }
+        }
+        case 'produits':{
+            include("controleurs/c_produits.php");break;
+        }
 	
 	}
 	
 
 
 ?>
-
-
-

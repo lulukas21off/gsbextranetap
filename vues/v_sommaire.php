@@ -1,7 +1,8 @@
 <?php
-if (!$_SESSION['id'])
+if (!isset($_SESSION['id']))
     header('Location: ../index.php');
 else {
+    $role = isset($_SESSION['role']) ? $_SESSION['role'] : 'medecin';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -45,10 +46,13 @@ else {
                     <ul class="nav navbar-nav">
                         <li class="active"><a href="index.php?uc=etatFrais&action=selectionnerMois">M'inscrire à une visio</a></li>
                         <li><a href="index.php?uc=portabilite">Récupérer mes données</a></li>
+                        <?php if ($role === 'admin'): ?>
+                            <li><a href="index.php?uc=produits&action=liste">Gérer les produits</a></li>
+                        <?php endif; ?>
                     </ul>
                     <ul class="nav navbar-nav navbar-right">
-                        <li><a><?php echo $_SESSION['prenom'] . "  " . $_SESSION['nom'] ?></a></li>
-                        <li><a>Médecin</a></li>
+                        <li><a><?php echo htmlspecialchars($_SESSION['prenom'] . "  " . $_SESSION['nom']); ?></a></li>
+                        <li><a><?php echo ($role === 'admin') ? 'Administrateur' : 'Médecin'; ?></a></li>
                     </ul>
                 </div><!-- /.navbar-collapse -->
             </div><!-- /.container-fluid -->

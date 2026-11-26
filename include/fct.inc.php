@@ -1,6 +1,7 @@
 ﻿<?php
 const DOSSIER_PORTABILITE = 'portabilite';
 const ALGO_EMPREINTE = 'sha256';
+const DOSSIER_IMAGES_PRODUITS = 'images/produits';
 //on insère le fichier qui contient les fonctions
 
 
@@ -146,7 +147,30 @@ function supprimerFichiers($fichiers) {
     return $nb;
 }
 
-    
-    
-    
+function exigerAdmin() {
+    $role = isset($_SESSION['role']) ? $_SESSION['role'] : '';
+    if (!estConnecte() || $role !== 'admin') {
+        http_response_code(403);
+        echo 'Accès refusé';
+        exit;
+    }
+}
+
+// Retourne le nom du fichier enregistré, ou null si aucun fichier envoyé
+function uploaderImage(array $file): ?string {
+    if ($file['error'] === UPLOAD_ERR_NO_FILE) return null;
+    if ($file['error'] !== UPLOAD_ERR_OK) throw new Exception("Erreur lors de l'upload");
+    if ($file['size'] > 2 * 1024 * 1024) throw new Exception("Image trop lourde (2 Mo max)");
+
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+    $autorises = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+    if (!isset($autorises[$mime])) throw new Exception("Format non autorisé (jpg, png, webp)");
+
+    if (!is_dir(DOSSIER_IMAGES_PRODUITS)) mkdir(DOSSIER_IMAGES_PRODUITS, 0750, true);
+    $nom = bin2hex(random_bytes(16)) . '.' . $autorises[$mime];
+    if (!move_uploaded_file($file['tmp_name'], DOSSIER_IMAGES_PRODUITS . '/' . $nom)) {
+        throw new Exception("Impossible d'enregistrer l'image");
+    }
+    return $nom;
+}
 ?>
