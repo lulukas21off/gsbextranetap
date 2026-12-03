@@ -155,6 +155,14 @@ function exigerAdmin() {
         exit;
     }
 }
+function exigerChefProduit() {
+    $role = isset($_SESSION['role']) ? $_SESSION['role'] : '';
+    if (!estConnecte() || $role !== 'chef_produit') {
+        http_response_code(403);
+        echo 'Accès refusé';
+        exit;
+    }
+}
 
 // Retourne le nom du fichier enregistré, ou null si aucun fichier envoyé
 function uploaderImage(array $file): ?string {

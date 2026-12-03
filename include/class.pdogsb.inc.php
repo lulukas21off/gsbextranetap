@@ -178,7 +178,7 @@ WHERE table_name = 'medecin' AND COLUMN_NAME = 'mail'");
         return $donnees;
     }
 
-    // ---------- PRODUITS ----------
+    
     public function getTousLesProduits() {
         return PdoGsb::$monPdo->query("SELECT * FROM produit ORDER BY nom")->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -219,17 +219,73 @@ WHERE table_name = 'medecin' AND COLUMN_NAME = 'mail'");
     public function supprimerProduit(int $id): void {
         PdoGsb::$monPdo->beginTransaction();
         try {
-            $r1 = PdoGsb::$monPdo->prepare("DELETE FROM consulter WHERE idProduit = :id");
-            $r1->bindValue(':id', $id, PDO::PARAM_INT);
-            $r1->execute();
-            $r2 = PdoGsb::$monPdo->prepare("DELETE FROM produit WHERE idProduit = :id");
-            $r2->bindValue(':id', $id, PDO::PARAM_INT);
-            $r2->execute();
+            $req1 = PdoGsb::$monPdo->prepare("DELETE FROM consulter WHERE idProduit = :id");
+            $req1->bindValue(':id', $id, PDO::PARAM_INT);
+            $req1->execute();
+            $req2 = PdoGsb::$monPdo->prepare("DELETE FROM produit WHERE idProduit = :id");
+            $req2->bindValue(':id', $id, PDO::PARAM_INT);
+            $req2->execute();
             PdoGsb::$monPdo->commit();
         } catch (PDOException $e) {
             PdoGsb::$monPdo->rollBack();
             throw $e;
         }
     }
+    public function getStatsProduitsConsultes(){
+        return PdoGsb::$monPdo->query(
+            "SELECT p.nom, COUNT(c.idMedecin) AS nb
+             FROM produit p
+             JOIN consulter c ON c.idProduit = p.idProduit
+             GROUP BY p.idProduit, p.nom
+             ORDER BY nb DESC")->fetchAll(PDO::FETCH_ASSOC);
+    }
+    public function getStatsConsultationsParJour() {
+        return PdoGsb::$monPdo->query(
+            "SELECT `Date` AS jour, COUNT(*) AS nb
+             FROM consulter
+             GROUP BY `Date`
+             ORDER BY `Date` DESC")->fetchAll(PDO::FETCH_ASSOC);
+    }
+    public function enregistrerConsultation(int $idMedecin, int $idProduit): void {
+        $req = PdoGsb::$monPdo->prepare(
+            "INSERT INTO consulter (idMedecin, idProduit, `Date`, Heure)
+             VALUES (:idMedecin, :idProduit, CURDATE(), CURTIME())");
+        $req->bindValue(':idMedecin', $idMedecin, PDO::PARAM_INT);
+        $req->bindValue(':idProduit', $idProduit, PDO::PARAM_INT);
+        $req->execute();
+    }
+    public function maintenanceActive() {
+        $req = PdoGsb::$monPdo->query("SELECT valeur FROM parametre WHERE cle = 'maintenance'");
+        return $req->fetchColumn() === '1';
+    }
+    public function setMaintenance($actif) {
+        $req = PdoGsb::$monPdo->prepare("UPDATE parametre SET valeur = :valeur WHERE cle = 'maintenance'");
+        if ($actif) {
+            $req->bindValue(':valeur', '1');
+        } else {
+            $req->bindValue(':valeur', '0');
+        }
+        $req->execute();
+    }
+    public function journaliser($idMedecin, $action, $idProduit) {
+        $req = PdoGsb::$monPdo->prepare(
+            "INSERT INTO journal_operation (idMedecin, action, idProduit, adresseIP, dateOperation)
+             VALUES (:idMedecin, :action, :idProduit, :ip, NOW())");
+        $req->bindValue(':idMedecin', $idMedecin, PDO::PARAM_INT);
+        $req->bindValue(':action', $action);
+        $req->bindValue(':idProduit', $idProduit);
+        $req->bindValue(':ip', $_SERVER['REMOTE_ADDR']);
+        $req->execute();
+    }
+
+    public function getJournal() {
+        return PdoGsb::$monPdo->query(
+            "SELECT j.dateOperation, j.action, j.idProduit, j.adresseIP, m.mail
+             FROM journal_operation j
+             JOIN medecin m ON m.idMedecin = j.idMedecin
+             ORDER BY j.dateOperation DESC
+             LIMIT 200")->fetchAll(PDO::FETCH_ASSOC);
+    }
+
 }
 ?>

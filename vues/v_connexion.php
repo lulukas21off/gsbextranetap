@@ -37,7 +37,7 @@
     </div>
 </div>
 
-<?php include("v_footer.php"); ?>
+
 
 <script src="https://code.jquery.com/jquery.js"></script>
 <script src="bootstrap/js/bootstrap.min.js"></script>

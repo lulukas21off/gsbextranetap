@@ -55,6 +55,11 @@ switch ($action) {
 
         break;
     }
+    case 'deconnexion': {
+        session_destroy();
+        include("vues/v_connexion.php");
+        break;
+    }
 
     case 'majConsentement': {
 

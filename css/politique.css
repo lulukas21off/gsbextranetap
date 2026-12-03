@@ -1,0 +1,57 @@
+body {
+    background-color: #eff0f3;
+}
+
+.politique {
+    background: #fff;
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 30px 40px;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    font-size: 15px;
+    line-height: 1.6;
+    color: #333;
+    overflow-wrap: break-word;
+}
+
+.politique h2 {
+    font-size: 22px;
+    color: #2c3742;
+    margin-top: 30px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 8px;
+}
+
+.politique a {
+    color: #2a7fc1;
+}
+
+.politique table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+}
+
+.politique th,
+.politique td {
+    border: 1px solid #ddd;
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.politique th {
+    background: #f5f5f5;
+}
+.politique .retour {
+    display: inline-block;
+    font-size: 16px;
+    font-weight: bold;
+    color: #2a7fc1;
+    text-decoration: none;
+}
+
+.politique .retour:hover {
+    text-decoration: underline;
+}

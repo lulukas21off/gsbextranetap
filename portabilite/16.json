@@ -1,0 +1,12 @@
+{
+    "nom": "lukas",
+    "prenom": "lambolez",
+    "mail": "test1@gmail.com",
+    "dateCreation": "2026-11-20 01:23:24",
+    "rpps": null,
+    "token": null,
+    "dateDiplome": null,
+    "dateConsentement": null,
+    "anneeNaissance": null,
+    "role": "admin"
+}
